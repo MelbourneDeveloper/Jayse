@@ -5,11 +5,9 @@ using System.Collections.Immutable;
 
 namespace Jayse
 {
-    public class OrderedImmutableDictionary
-        <TKey, TValue> :
-        IReadOnlyList<KeyValuePair<TKey, TValue>>,
-        IReadOnlyDictionary<TKey, TValue>
-        where TKey : notnull
+    public class OrderedImmutableDictionary<TKey, TValue>
+        : IReadOnlyList<KeyValuePair<TKey, TValue>>,
+          IReadOnlyDictionary<TKey, TValue> where TKey : notnull
     {
         private readonly ImmutableList<KeyValuePair<TKey, TValue>> kvpList;
         private readonly ImmutableDictionary<TKey, TValue> kvpDictionary;
@@ -21,15 +19,17 @@ namespace Jayse
         }
 
         public IEnumerator<KeyValuePair<TKey, TValue>> GetEnumerator() => kvpList.GetEnumerator();
-        IEnumerator IEnumerable.GetEnumerator() => kvpList.GetEnumerator();
-        public bool ContainsKey(TKey key) => kvpDictionary.ContainsKey(key);
 
+        IEnumerator IEnumerable.GetEnumerator() => kvpList.GetEnumerator();
+
+        public bool ContainsKey(TKey key) => kvpDictionary.ContainsKey(key);
 
         public bool TryGetValue(TKey key, out TValue value)
         {
             var returnValue = kvpDictionary.TryGetValue(key, out var valueFromDictionary);
 
-            if (valueFromDictionary == null) throw new InvalidOperationException();
+            if (valueFromDictionary == null)
+                throw new InvalidOperationException();
 
             value = valueFromDictionary;
             return returnValue;

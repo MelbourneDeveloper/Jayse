@@ -12,7 +12,6 @@ namespace Jayse
             return this;
         }
 
-        public OrderedImmutableDictionary<string, JsonValue> Build()
-            => new(pairs);
+        public OrderedImmutableDictionary<string, JsonValue> Build() => new(pairs);
     }
 }

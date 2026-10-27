@@ -14,14 +14,14 @@ using System.Text;
 
 namespace Jayse
 {
-
-
     public static class JsonExtensions
     {
-        internal const string TabText= "    ";
-        internal static string CrLf(bool format) => format?"\r\n":"";
+        internal const string TabText = "    ";
 
-        internal static string RepeatTab(bool format, int depth) => format? TabText.Repeat(depth):"";
+        internal static string CrLf(bool format) => format ? "\r\n" : "";
+
+        internal static string RepeatTab(bool format, int depth) =>
+            format ? TabText.Repeat(depth) : "";
 
         private static string Repeat(this string text, int times)
         {
@@ -34,35 +34,49 @@ namespace Jayse
         }
 
 #if !NETSTANDARD2_0
-        public static OrderedImmutableDictionary<string, JsonValue> With(this OrderedImmutableDictionary<string, JsonValue> jsonObject, string key, JsonValue value)
-        => new(new Dictionary<string, JsonValue>(jsonObject)
-            {
-                [key] = value
-            });
+        public static OrderedImmutableDictionary<string, JsonValue> With(
+            this OrderedImmutableDictionary<string, JsonValue> jsonObject,
+            string key,
+            JsonValue value
+        ) => new(new Dictionary<string, JsonValue>(jsonObject) { [key] = value });
 #endif
 
 
-        public static string ToJson(this IReadOnlyDictionary<string, JsonValue> jsonObject, bool format = false, int depth = 1) =>
-            RepeatTab(format,depth - 1) + "{" + CrLf(format) + 
-            string.Join($",{CrLf(format)}", jsonObject.Select(kvp => $"{RepeatTab(format,depth)}\"{kvp.Key}\" : {kvp.Value.ToJson(format, depth)}")) + CrLf(format) + 
-            RepeatTab(format,depth - 1) + "}";
+        public static string ToJson(
+            this IReadOnlyDictionary<string, JsonValue> jsonObject,
+            bool format = false,
+            int depth = 1
+        ) =>
+            RepeatTab(format, depth - 1)
+            + "{"
+            + CrLf(format)
+            + string.Join(
+                $",{CrLf(format)}",
+                jsonObject.Select(
+                    kvp =>
+                        $"{RepeatTab(format, depth)}\"{kvp.Key}\" : {kvp.Value.ToJson(format, depth)}"
+                )
+            )
+            + CrLf(format)
+            + RepeatTab(format, depth - 1)
+            + "}";
 
-        public static Guid AsGuid(this JsonValue jsonValue) 
-        => jsonValue==null?throw new InvalidOperationException(): new(jsonValue.StringValue);
+        public static Guid AsGuid(this JsonValue jsonValue) =>
+            jsonValue == null ? throw new InvalidOperationException() : new(jsonValue.StringValue);
 
         public static OrderedImmutableDictionary<string, JsonValue> ToJsonObject(this string json)
         {
-
             var deserializedObject = (JObject)JsonConvert.DeserializeObject(json);
 
             return ProcessObject(deserializedObject);
-
         }
 
         public static ImmutableList<JsonValue> ToJsonArray(this string json) =>
             ProcessArray((JArray)JsonConvert.DeserializeObject(json)).ToImmutableList();
 
-        private static OrderedImmutableDictionary<string, JsonValue> ProcessObject(JObject deserializedObject)
+        private static OrderedImmutableDictionary<string, JsonValue> ProcessObject(
+            JObject deserializedObject
+        )
         {
             var jsonObject = new Dictionary<string, JsonValue>();
 
@@ -71,10 +85,13 @@ namespace Jayse
                 ProcessProperty(jsonObject, property);
             }
 
-            return new OrderedImmutableDictionary<string, JsonValue>( jsonObject);
+            return new OrderedImmutableDictionary<string, JsonValue>(jsonObject);
         }
 
-        private static void ProcessProperty(Dictionary<string, JsonValue> jsonObject, JProperty property)
+        private static void ProcessProperty(
+            Dictionary<string, JsonValue> jsonObject,
+            JProperty property
+        )
         {
             switch (property.Value.Type)
             {
@@ -84,7 +101,10 @@ namespace Jayse
                 case JTokenType.None:
                     throw new NotImplementedException();
                 case JTokenType.Object:
-                    jsonObject.Add(property.Name, new JsonValue(ProcessObject((JObject)property.Value)));
+                    jsonObject.Add(
+                        property.Name,
+                        new JsonValue(ProcessObject((JObject)property.Value))
+                    );
                     break;
                 case JTokenType.Array:
 
@@ -102,7 +122,14 @@ namespace Jayse
                     jsonObject.Add(property.Name, new JsonValue());
                     break;
                 case JTokenType.Date:
-                    jsonObject.Add(property.Name, new JsonValue(((DateTime)property.Value).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss'.'fff'Z'")));
+                    jsonObject.Add(
+                        property.Name,
+                        new JsonValue(
+                            ((DateTime)property.Value).ToString(
+                                "yyyy'-'MM'-'dd'T'HH':'mm':'ss'.'fff'Z'"
+                            )
+                        )
+                    );
                     break;
                 case JTokenType.Boolean:
                     jsonObject.Add(property.Name, new JsonValue((bool)property.Value));
@@ -131,7 +158,11 @@ namespace Jayse
             {
                 if (token is JValue value)
                 {
-                    children.Add(value.Value != null ? new JsonValue(value.Value<decimal>()) : new JsonValue());
+                    children.Add(
+                        value.Value != null
+                          ? new JsonValue(value.Value<decimal>())
+                          : new JsonValue()
+                    );
                 }
                 else
                 {
@@ -142,86 +173,107 @@ namespace Jayse
                         ProcessProperty(childJsonObject, childProperty);
                     }
 
-                    children.Add(new JsonValue(new OrderedImmutableDictionary<string, JsonValue>(childJsonObject)));
+                    children.Add(
+                        new JsonValue(
+                            new OrderedImmutableDictionary<string, JsonValue>(childJsonObject)
+                        )
+                    );
                 }
             }
 
             return children;
         }
 
-        public static OrderedImmutableDictionary<string, JsonValue> ToJsonObject(this JsonValue jsonValue, string key)
-        => new(new List<KeyValuePair<string, JsonValue>>
-        {
-            new(key, jsonValue )
-        });
+        public static OrderedImmutableDictionary<string, JsonValue> ToJsonObject(
+            this JsonValue jsonValue,
+            string key
+        ) => new(new List<KeyValuePair<string, JsonValue>> { new(key, jsonValue) });
 
-        public static OrderedImmutableDictionary<string, JsonValue> ToJsonObject(this IEnumerable<KeyValuePair<string, JsonValue>> jsonValues)
-        => new(jsonValues);
+        public static OrderedImmutableDictionary<string, JsonValue> ToJsonObject(
+            this IEnumerable<KeyValuePair<string, JsonValue>> jsonValues
+        ) => new(jsonValues);
 
-        public static JsonValue ToJsonValue(this string stringValue)
-        => new(stringValue);
+        public static JsonValue ToJsonValue(this string stringValue) => new(stringValue);
 
-        public static JsonValue ToJsonValue(this bool booleanValue)
-        => new(booleanValue);
+        public static JsonValue ToJsonValue(this bool booleanValue) => new(booleanValue);
 
-        public static JsonValue ToJsonValue(this decimal numberValue)
-        => new(numberValue);
+        public static JsonValue ToJsonValue(this decimal numberValue) => new(numberValue);
 
-        public static JsonValue ToJsonValue(this ImmutableList<JsonValue> arrayValue)
-        => new(arrayValue);
+        public static JsonValue ToJsonValue(this ImmutableList<JsonValue> arrayValue) =>
+            new(arrayValue);
 
-        public static JsonValue ToJsonValue(this OrderedImmutableDictionary<string, JsonValue> jsonObject)
-        => new(jsonObject);
+        public static JsonValue ToJsonValue(
+            this OrderedImmutableDictionary<string, JsonValue> jsonObject
+        ) => new(jsonObject);
 
-        public static JsonValueBuilder Add(this JsonValueBuilder jsonValueBuilder, string key, string stringValue) 
-            => jsonValueBuilder==null?throw new ArgumentNullException(nameof(jsonValueBuilder)) : 
-            jsonValueBuilder.Add(key, stringValue.ToJsonValue());
+        public static JsonValueBuilder Add(
+            this JsonValueBuilder jsonValueBuilder,
+            string key,
+            string stringValue
+        ) =>
+            jsonValueBuilder == null
+                ? throw new ArgumentNullException(nameof(jsonValueBuilder))
+                : jsonValueBuilder.Add(key, stringValue.ToJsonValue());
 
-        public static JsonValueBuilder Add(this JsonValueBuilder jsonValueBuilder, string key, bool booleanValue)
-            => jsonValueBuilder == null ? throw new ArgumentNullException(nameof(jsonValueBuilder)) :
-            jsonValueBuilder.Add(key, booleanValue.ToJsonValue());
+        public static JsonValueBuilder Add(
+            this JsonValueBuilder jsonValueBuilder,
+            string key,
+            bool booleanValue
+        ) =>
+            jsonValueBuilder == null
+                ? throw new ArgumentNullException(nameof(jsonValueBuilder))
+                : jsonValueBuilder.Add(key, booleanValue.ToJsonValue());
 
-        public static JsonValueBuilder Add(this JsonValueBuilder jsonValueBuilder, string key, decimal numberValue)
-            => jsonValueBuilder == null ? throw new ArgumentNullException(nameof(jsonValueBuilder)) :
-            jsonValueBuilder.Add(key, numberValue.ToJsonValue());
+        public static JsonValueBuilder Add(
+            this JsonValueBuilder jsonValueBuilder,
+            string key,
+            decimal numberValue
+        ) =>
+            jsonValueBuilder == null
+                ? throw new ArgumentNullException(nameof(jsonValueBuilder))
+                : jsonValueBuilder.Add(key, numberValue.ToJsonValue());
 
-        public static JsonValueBuilder Add(this JsonValueBuilder jsonValueBuilder, string key, ImmutableList<JsonValue> arrayValue)
-            => jsonValueBuilder == null ? throw new ArgumentNullException(nameof(jsonValueBuilder)) :
-            jsonValueBuilder.Add(key, arrayValue.ToJsonValue());
+        public static JsonValueBuilder Add(
+            this JsonValueBuilder jsonValueBuilder,
+            string key,
+            ImmutableList<JsonValue> arrayValue
+        ) =>
+            jsonValueBuilder == null
+                ? throw new ArgumentNullException(nameof(jsonValueBuilder))
+                : jsonValueBuilder.Add(key, arrayValue.ToJsonValue());
 
-        public static JsonValueBuilder ToBuilder(this JsonValue jsonValue, string key) 
-            => new JsonValueBuilder().Add(key, jsonValue);
+        public static JsonValueBuilder ToBuilder(this JsonValue jsonValue, string key) =>
+            new JsonValueBuilder().Add(key, jsonValue);
 
-        public static JsonValueBuilder ToBuilder(this string stringValue, string key)
-            => new JsonValueBuilder().Add(key, new(stringValue));
+        public static JsonValueBuilder ToBuilder(this string stringValue, string key) =>
+            new JsonValueBuilder().Add(key, new(stringValue));
 
-        public static JsonValueBuilder ToBuilder(this bool booleanValue, string key)
-            => new JsonValueBuilder().Add(key, new(booleanValue));
+        public static JsonValueBuilder ToBuilder(this bool booleanValue, string key) =>
+            new JsonValueBuilder().Add(key, new(booleanValue));
 
-        public static JsonValueBuilder ToBuilder(this decimal numberValue, string key)
-            => new JsonValueBuilder().Add(key, new(numberValue));
+        public static JsonValueBuilder ToBuilder(this decimal numberValue, string key) =>
+            new JsonValueBuilder().Add(key, new(numberValue));
 
-        public static JsonValueBuilder ToBuilder(this ImmutableList<JsonValue> arrayValue, string key)
-            => new JsonValueBuilder().Add(key, new(arrayValue));
+        public static JsonValueBuilder ToBuilder(
+            this ImmutableList<JsonValue> arrayValue,
+            string key
+        ) => new JsonValueBuilder().Add(key, new(arrayValue));
 
+        public static ImmutableList<JsonValue> ToJsonArray(this IEnumerable<string> stringValues) =>
+            stringValues == null
+                ? throw new ArgumentNullException(nameof(stringValues))
+                : stringValues.Select(s => new JsonValue(s)).ToImmutableList();
 
-        public static ImmutableList<JsonValue> ToJsonArray(this IEnumerable<string> stringValues) 
-            => stringValues == null? throw new ArgumentNullException(nameof(stringValues)):
-            stringValues.Select(s => new JsonValue(s)).ToImmutableList();
+        public static ImmutableList<JsonValue> ToJsonArray(this IEnumerable<bool> booleanValues) =>
+            booleanValues == null
+                ? throw new ArgumentNullException(nameof(booleanValues))
+                : booleanValues.Select(s => new JsonValue(s)).ToImmutableList();
 
-
-        public static ImmutableList<JsonValue> ToJsonArray(this IEnumerable<bool> booleanValues)
-            => booleanValues == null ? throw new ArgumentNullException(nameof(booleanValues)) :
-            booleanValues.Select(s => new JsonValue(s)).ToImmutableList();
-
-        public static ImmutableList<JsonValue> ToJsonArray(this IEnumerable<decimal> numberValues)
-            => numberValues == null ? throw new ArgumentNullException(nameof(numberValues)) :
-            numberValues.Select(s => new JsonValue(s)).ToImmutableList();
-
-
-
+        public static ImmutableList<JsonValue> ToJsonArray(
+            this IEnumerable<decimal> numberValues
+        ) =>
+            numberValues == null
+                ? throw new ArgumentNullException(nameof(numberValues))
+                : numberValues.Select(s => new JsonValue(s)).ToImmutableList();
     }
-
-
 }
-

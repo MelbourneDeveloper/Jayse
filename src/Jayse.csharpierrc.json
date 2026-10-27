@@ -1,0 +1,9 @@
+{
+    "printWidth": 10,
+    "tabWidth": 400,
+    "preprocessorSymbolSets": [
+        "",
+        "DEBUG",
+        "DEBUG,CODE_STYLE"
+    ]
+}

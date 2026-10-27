@@ -8,7 +8,6 @@ using System.Linq;
 
 namespace Jayse
 {
-
     public record JsonValue
     {
         #region Fields
@@ -20,28 +19,59 @@ namespace Jayse
         #endregion
 
         #region Public Properties
-        public string StringValue { get => stringValue ?? throw new InvalidOperationException(); init { stringValue = value; } }
-        public bool BooleanValue { get => booleanValue ?? throw new InvalidOperationException(); init { booleanValue = value; } }
-        public decimal NumberValue { get => numberValue ?? throw new InvalidOperationException(); init { numberValue = value; } }
-        public OrderedImmutableDictionary<string, JsonValue> ObjectValue { get => objectValue ?? throw new InvalidOperationException(); init { objectValue = value; } }
-        public ImmutableList<JsonValue> ArrayValue { get => arrayValue ?? throw new InvalidOperationException(); init { arrayValue = value; } }
+        public string StringValue
+        {
+            get => stringValue ?? throw new InvalidOperationException();
+            init => stringValue = value;
+        }
+        public bool BooleanValue
+        {
+            get => booleanValue ?? throw new InvalidOperationException();
+            init => booleanValue = value;
+        }
+        public decimal NumberValue
+        {
+            get => numberValue ?? throw new InvalidOperationException();
+            init => numberValue = value;
+        }
+        public OrderedImmutableDictionary<string, JsonValue> ObjectValue
+        {
+            get => objectValue ?? throw new InvalidOperationException();
+            init => objectValue = value;
+        }
+        public ImmutableList<JsonValue> ArrayValue
+        {
+            get => arrayValue ?? throw new InvalidOperationException();
+            init => arrayValue = value;
+        }
         public JsonValue this[string key] => ObjectValue[key];
         public JsonValue this[int index] => ArrayValue[index];
         public JsonValueType ValueType =>
-            stringValue != null ? JsonValueType.OfString :
-            booleanValue.HasValue ? JsonValueType.OfBoolean :
-            numberValue.HasValue ? JsonValueType.OfNumber :
-            arrayValue != null ? JsonValueType.OfArray :
-            objectValue != null ? JsonValueType.OfObject :
-            JsonValueType.OfNull;
+            stringValue != null
+                ? JsonValueType.OfString
+                : booleanValue.HasValue
+                    ? JsonValueType.OfBoolean
+                    : numberValue.HasValue
+                        ? JsonValueType.OfNumber
+                        : arrayValue != null
+                            ? JsonValueType.OfArray
+                            : objectValue != null
+                                ? JsonValueType.OfObject
+                                : JsonValueType.OfNull;
         #endregion
 
         #region Constructors
         public JsonValue() { }
+
         public JsonValue(string value) => stringValue = value;
+
         public JsonValue(bool value) => booleanValue = value;
+
         public JsonValue(decimal value) => numberValue = value;
-        public JsonValue(OrderedImmutableDictionary<string, JsonValue> value) => objectValue = value;
+
+        public JsonValue(OrderedImmutableDictionary<string, JsonValue> value) =>
+            objectValue = value;
+
         public JsonValue(ImmutableList<JsonValue> value) => arrayValue = value;
         #endregion
 
@@ -49,17 +79,27 @@ namespace Jayse
 
         public override string ToString() => $"{ValueType}: {ToJson(true)}";
 
-        public string ToJson(bool format = false, int depth = 0)
-        =>
+        public string ToJson(bool format = false, int depth = 0) =>
             ValueType switch
             {
-                JsonValueType.OfObject => JsonExtensions.CrLf(format) + ObjectValue.ToJson(format, depth + 1),
+                JsonValueType.OfObject
+                  => JsonExtensions.CrLf(format) + ObjectValue.ToJson(format, depth + 1),
                 JsonValueType.OfString => "\"" + StringValue + "\"",
 
-                JsonValueType.OfArray => JsonExtensions.CrLf(format) +
-                    JsonExtensions.RepeatTab(format, depth) + "[" + string.Join($",", ArrayValue.Select(v => JsonExtensions.CrLf(format) +
-                    JsonExtensions.RepeatTab(format, depth + 1) + v.ToJson(format, depth + 1))) +
-                    $"{JsonExtensions.CrLf(format)}{JsonExtensions.RepeatTab(format, depth)}]",
+                JsonValueType.OfArray
+                  => JsonExtensions.CrLf(format)
+                      + JsonExtensions.RepeatTab(format, depth)
+                      + "["
+                      + string.Join(
+                          $",",
+                          ArrayValue.Select(
+                              v =>
+                                  JsonExtensions.CrLf(format)
+                                  + JsonExtensions.RepeatTab(format, depth + 1)
+                                  + v.ToJson(format, depth + 1)
+                          )
+                      )
+                      + $"{JsonExtensions.CrLf(format)}{JsonExtensions.RepeatTab(format, depth)}]",
 
                 JsonValueType.OfBoolean => BooleanValue.ToString().ToLower(),
                 JsonValueType.OfNull => "null",

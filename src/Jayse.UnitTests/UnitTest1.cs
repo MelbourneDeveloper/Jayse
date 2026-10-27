@@ -7,8 +7,6 @@ using System.Linq;
 
 namespace Jayse.UnitTests
 {
-
-
     [TestClass]
     public class UnitTest1
     {
@@ -42,13 +40,11 @@ namespace Jayse.UnitTests
             const string key = "key";
             var jsonValue = "value".ToJsonValue();
 
-            var dictionary =
-                new List<KeyValuePair<string, JsonValue>>
-                {
-                    new(key, jsonValue),
-                    new("key2", "value2".ToJsonValue())
-                }
-                .ToJsonObject();
+            var dictionary = new List<KeyValuePair<string, JsonValue>>
+            {
+                new(key, jsonValue),
+                new("key2", "value2".ToJsonValue())
+            }.ToJsonObject();
 
             Assert.AreEqual(jsonValue, dictionary[key]);
         }
@@ -70,26 +66,21 @@ namespace Jayse.UnitTests
             var jsonArray = expectedNumbers.ToJsonArray();
 
             //Stick an object in the array
-            var innerObject =
-                new JsonValue(innerValue)
-                .ToJsonObject(innerKey)
-                .ToJsonValue();
+            var innerObject = new JsonValue(innerValue).ToJsonObject(innerKey).ToJsonValue();
             jsonArray = jsonArray.Add(innerObject);
 
             //Create an object with a builder
-            var jsonObject =
-                stringValue.
-                ToBuilder(stringKey).
-                Add(boolKey, true).
-                Add(numberKey, numberValue).
-                Add(arrayKey, jsonArray).
-                Build();
+            var jsonObject = stringValue
+                .ToBuilder(stringKey)
+                .Add(boolKey, true)
+                .Add(numberKey, numberValue)
+                .Add(arrayKey, jsonArray)
+                .Build();
 
             //Get only the numbers from the array
-            var actualNumbers =
-                jsonObject[arrayKey].
-                ArrayValue.Where(n => n.ValueType == JsonValueType.OfNumber).
-                Select(n => n.NumberValue);
+            var actualNumbers = jsonObject[arrayKey].ArrayValue
+                .Where(n => n.ValueType == JsonValueType.OfNumber)
+                .Select(n => n.NumberValue);
 
             //Asserts
             Assert.AreEqual(stringValue, jsonObject[stringKey].StringValue);
@@ -129,9 +120,17 @@ namespace Jayse.UnitTests
 
             var properties2 = properties.With("ID", new JsonValue("newid"));
 
-            var firstFeature2 = firstFeature.ObjectValue.With("properties", new JsonValue(properties2));
+            var firstFeature2 = firstFeature.ObjectValue.With(
+                "properties",
+                new JsonValue(properties2)
+            );
 
-            var jsonObject2 = jsonObject.With("features", new JsonValue(new List<JsonValue> { new JsonValue(firstFeature2) }.ToImmutableList()));
+            var jsonObject2 = jsonObject.With(
+                "features",
+                new JsonValue(
+                    new List<JsonValue> { new JsonValue(firstFeature2) }.ToImmutableList()
+                )
+            );
 
             var mutatedJson = jsonObject2.ToJson(true);
 
@@ -149,14 +148,9 @@ namespace Jayse.UnitTests
 
             var features = jsonObject["features"];
 
-            var properties = features.
-                ArrayValue[0].
-                ObjectValue["properties"];
+            var properties = features.ArrayValue[0].ObjectValue["properties"];
 
-
-            var geometry = features.
-                            ArrayValue.First().
-                            ObjectValue["geometry"];
+            var geometry = features.ArrayValue.First().ObjectValue["geometry"];
 
             var coordinatesObject = geometry.ObjectValue["coordinates"];
 
@@ -164,36 +158,28 @@ namespace Jayse.UnitTests
 
             Assert.AreEqual(JsonValueType.OfNull, jsonObject["stuff"].ValueType);
 
-            Assert.AreEqual(new Guid("72cdd9ee-b48d-41af-b6b4-63df02eb7e18"),
-            jsonObject["features"][0]["properties"]["ID"].AsGuid());
+            Assert.AreEqual(
+                new Guid("72cdd9ee-b48d-41af-b6b4-63df02eb7e18"),
+                jsonObject["features"][0]["properties"]["ID"].AsGuid()
+            );
 
-            Assert.AreEqual("name",
-                jsonObject["crs"]
-                ["type"].
-                StringValue);
+            Assert.AreEqual("name", jsonObject["crs"]["type"].StringValue);
 
-            Assert.AreEqual(1,
-                properties.
-                ObjectValue["OBJECTID"].
-                NumberValue);
+            Assert.AreEqual(1, properties.ObjectValue["OBJECTID"].NumberValue);
 
-            Assert.AreEqual(true,
-                properties.
-                ObjectValue["ISBIG"].
-                BooleanValue);
+            Assert.AreEqual(true, properties.ObjectValue["ISBIG"].BooleanValue);
 
-            Assert.AreEqual("72cdd9ee-b48d-41af-b6b4-63df02eb7e18",
-                properties.
-                ObjectValue["ID"].
-                StringValue);
+            Assert.AreEqual(
+                "72cdd9ee-b48d-41af-b6b4-63df02eb7e18",
+                properties.ObjectValue["ID"].StringValue
+            );
 
-            Assert.AreEqual("2009-02-15T00:00:00.000Z",
-                properties.
-                ObjectValue["INSTALLDATE"].
-                StringValue);
+            Assert.AreEqual(
+                "2009-02-15T00:00:00.000Z",
+                properties.ObjectValue["INSTALLDATE"].StringValue
+            );
 
-            Assert.AreEqual((decimal)145.07016,
-                coordinatesArray.First().NumberValue);
+            Assert.AreEqual((decimal)145.07016, coordinatesArray.First().NumberValue);
 
             Console.WriteLine(jsonObject.ToJson(false));
             Console.WriteLine();
@@ -213,7 +199,3 @@ namespace Jayse.UnitTests
         }
     }
 }
-
-
-
-
